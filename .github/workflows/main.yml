@@ -1,0 +1,25 @@
+name: Gerar APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar projeto
+        run: unzip -o "*.zip"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Compilar APK
+        run: |
+          cd MartinsExpressAndroid
+          gradle assembleDebug
+      - name: Salvar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: MartinsExpress-APK
+          path: MartinsExpressAndroid/app/build/outputs/apk/debug/*.apk
