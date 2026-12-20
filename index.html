@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Martins Express</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: linear-gradient(180deg, #0b1410 0%, #111916 100%);
+      color: #ffffff;
+      padding: 16px 15px 30px 15px;
+      min-height: 100vh;
+    }
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 6px;
+      padding-bottom: 12px;
+      text-align: center;
+    }
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 15px;
+      box-shadow: 0 4px 16px rgba(0, 210, 106, 0.25);
+      margin-bottom: 6px;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+    .brand-subtitle {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #00d26a;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .map-wrapper {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid #1f3329;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 10px;
+    }
+    #map {
+      height: 195px;
+      width: 100%;
+      background: #18221e;
+    }
+    .dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+    }
+    .gps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #14201b;
+      border: 1px solid #1f3329;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .gps-status {
+      font-size: 12px;
+      color: #9eb3a8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gps-status.active { color: #00d26a; font-weight: 600; }
+    .btn-gps-mini {
+      background: #00d26a;
+      color: #07120c;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card {
+      background: #151e1a;
+      border: 1px solid #223029;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #8fa399;
+      font-weight: 700;
+    }
+    .link-gps {
+      font-size: 11px;
+      color: #00d26a;
+      background: none;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .input-field {
+      width: 100%;
+      background: #0d1411;
+      border: 1px solid #263830;
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: #00d26a;
+    }
+    .btn-auto-rota {
+      width: 100%;
+      background: #1a2e24;
+      color: #00e676;
+      border: 1px solid #00d26a;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .btn-auto-rota:active {
+      background: #00d26a;
+      color: #06140c;
+    }
+    .row-2 {
+      display: flex;
+      gap: 10px;
+    }
+    .row-2 > div {
+      flex: 1;
+    }
+    .price-box {
+      background: #101814;
+      border: 1px solid #1f3329;
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 2px;
+    }
+    .price-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e2d26;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+    }
+    .price-main span {
+      font-size: 13px;
+      color: #cbd5d0;
+      font-weight: 600;
+    }
+    .price-main strong {
+      font-size: 24px;
+      color: #00d26a;
+      font-weight: 800;
+    }
+    .price-rules {
+      font-size: 11.5px;
+      color: #8fa399;
+      line-height: 1.55;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      background: linear-gradient(90deg, #00c853 0%, #00e676 100%);
+      color: #06140c;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 210, 106, 0.3);
+    }
+    .btn-whatsapp:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand-header">
+    <img src="logo.png" alt="Martins Express" class="brand-logo" />
+    <div class="brand-title">MARTINS</div>
+    <div class="brand-subtitle">EXPRESS</div>
+  </div>
+
+  <div class="map-wrapper">
+    <div id="map"></div>
+  </div>
+
+  <div class="gps-bar">
+    <div class="gps-status" id="gpsStatus">📍 GPS aguardando ativação</div>
+    <button class="btn-gps-mini" onclick="ativarGPS()">Ativar GPS</button>
+  </div>
+
+  <div class="card">
+    <div class="label-row">
+      <label class="card-label">Endereço de Coleta (Retirada)</label>
+      <button type="button" class="link-gps" onclick="usarGpsNaColeta()">📍 Usar meu GPS</button>
+    </div>
+    <input type="text" id="coleta" class="input-field" placeholder="Ex: Rua da Penha, 100" />
+
+    <div class="label-row">
+      <label class="card-label">Endereço de Destino (Entrega)</label>
+    </div>
+    <input type="text" id="destino" class="input-field" placeholder="Ex: Rua Paula Mayer Cattini, 730" />
+
+    <button type="button" class="btn-auto-rota" id="btnAutoKm" onclick="calcularDistanciaAutomatica()">
+      🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE
+    </button>
+
+    <div class="row-2">
+      <div>
+        <div class="label-row"><label class="card-label">Distância (km)</label></div>
+        <input type="number" id="km" class="input-field" step="0.1" min="0" value="3" oninput="calcular()" />
+      </div>
+      <div>
+        <div class="label-row"><label class="card-label">Paradas extras</label></div>
+        <input type="number" id="paradas" class="input-field" step="1" min="0" value="0" oninput="calcular()" />
+      </div>
+    </div>
+
+    <div class="price-box">
+      <div class="price-main">
+        <span>TOTAL DA ENTREGA</span>
+        <strong id="valorTotal">R$ 10,00</strong>
+      </div>
+      <div class="price-rules">
+        • Taxa base até 3 km: <strong>R$ 10,00</strong><br/>
+        • Acima de 3 km: <strong>+ R$ 1,80 / km adicional</strong><br/>
+        • Endereço extra na rota: <strong>+ R$ 4,00 / parada</strong>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-whatsapp" onclick="chamarMotoboy()">
+    🏍️ CHAMAR ENTREGA
+  </button>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    var latAtual = null;
+    var lonAtual = null;
+    var coletaLatLng = null;
+    var destinoLatLng = null;
+    var rotaLinha = null;
+
+    var map = L.map('map', { zoomControl: false }).setView([-23.5015, -47.4526], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      className: 'dark-tiles'
+    }).addTo(map);
+
+    var marcadorColeta = L.marker([-23.5015, -47.4526]).addTo(map).bindPopup('📦 Coleta / Base');
+    var marcadorDestino = null;
+
+    function ativarGPS() {
+      var st = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        st.innerText = 'GPS indisponível no aparelho';
+        return;
+      }
+      st.innerText = 'Localizando satélite...';
+      navigator.geolocation.watchPosition(function(pos) {
+        latAtual = pos.coords.latitude;
+        lonAtual = pos.coords.longitude;
+        if (!destinoLatLng) {
+          map.setView([latAtual, lonAtual], 15);
+          marcadorColeta.setLatLng([latAtual, lonAtual]).bindPopup('🏍️ Localização Atual (GPS)').openPopup();
+        }
+        st.className = 'gps-status active';
+        st.innerText = '✅ GPS Ativo em tempo real';
+      }, function() {
+        st.innerText = '⚠️ Permita a localização nas configs';
+      }, { enableHighAccuracy: true });
+    }
+
+    function usarGpsNaColeta() {
+      if (latAtual && lonAtual) {
+        coletaLatLng = [latAtual, lonAtual];
+        document.getElementById('coleta').value = 'Minha Localização Atual (GPS)';
+        marcadorColeta.setLatLng(coletaLatLng).bindPopup('📦 Coleta (GPS)').openPopup();
+        map.setView(coletaLatLng, 15);
+      } else {
+        alert('Ative o GPS primeiro no botão verde acima.');
+        ativarGPS();
+      }
+    }
+
+    function limparTextoBusca(texto) {
+      var t = texto.trim();
+      var semNumero = t.replace(/[,\s-]+\d+[a-zA-Z0-9-]*$/, '').trim();
+      return { original: t, rua: semNumero };
+    }
+
+    async function buscarNoPhoton(queryTexto) {
+      try {
+        var url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(queryTexto + ' Sorocaba SP') + '&lat=-23.5015&lon=-47.4526&limit=1';
+        var resp = await fetch(url);
+        var data = await resp.json();
+        if (data && data.features && data.features.length > 0) {
+          var coords = data.features[0].geometry.coordinates;
+          return [coords[1], coords[0]];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function buscarNoNominatim(queryTexto) {
+      try {
+        var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(queryTexto + ', Sorocaba, SP, Brasil');
+        var resp = await fetch(url);
+        var data = await resp.json();
+        if (data && data.length > 0) {
+          return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function geocodificar(endereco) {
+      if (endereco.toLowerCase().includes('localização atual') && latAtual && lonAtual) {
+        return [latAtual, lonAtual];
+      }
+      var partes = limparTextoBusca(endereco);
+
+      var res = await buscarNoPhoton(partes.original);
+      if (res) return res;
+
+      if (partes.rua && partes.rua !== partes.original) {
+        res = await buscarNoPhoton(partes.rua);
+        if (res) return res;
+      }
+
+      res = await buscarNoNominatim(partes.rua || partes.original);
+      return res;
+    }
+
+    function distanciaHaversineKm(p1, p2) {
+      var R = 6371;
+      var dLat = (p2[0] - p1[0]) * Math.PI / 180;
+      var dLon = (p2[1] - p1[1]) * Math.PI / 180;
+      var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(p1[0] * Math.PI / 180) * Math.cos(p2[0] * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return (R * c * 1.28);
+    }
+
+    async function calcularDistanciaAutomatica() {
+      var btn = document.getElementById('btnAutoKm');
+      var endColeta = document.getElementById('coleta').value.trim();
+      var endDestino = document.getElementById('destino').value.trim();
+
+      if (!endDestino) {
+        alert('Digite o endereço de destino primeiro.');
+        return;
+      }
+
+      btn.innerText = '⏳ BUSCANDO ENDEREÇOS E ROTA...';
+
+      try {
+        var p1 = null;
+        if (endColeta) {
+          p1 = await geocodificar(endColeta);
+        } else if (latAtual && lonAtual) {
+          p1 = [latAtual, lonAtual];
+          document.getElementById('coleta').value = 'Minha Localização Atual (GPS)';
+        }
+
+        var p2 = await geocodificar(endDestino);
+
+        if (!p1 || !p2) {
+          btn.innerText = '🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE';
+          alert('Endereço não encontrado no mapa. Verifique a ortografia da rua ou digite o km manualmente.');
+          return;
+        }
+
+        coletaLatLng = p1;
+        destinoLatLng = p2;
+
+        marcadorColeta.setLatLng(p1).bindPopup('📦 Coleta');
+        if (marcadorDestino) {
+          marcadorDestino.setLatLng(p2);
+        } else {
+          marcadorDestino = L.marker(p2).addTo(map).bindPopup('🏁 Destino');
+        }
+
+        var rotaOk = false;
+        try {
+          var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + p1[1] + ',' + p1[0] + ';' + p2[1] + ',' + p2[0] + '?overview=full&geometries=geojson';
+          var rResp = await fetch(osrmUrl);
+          var rDados = await rResp.json();
+
+          if (rDados && rDados.routes && rDados.routes.length > 0) {
+            var metros = rDados.routes[0].distance;
+            var kmCalculado = (metros / 1000).toFixed(1);
+            document.getElementById('km').value = kmCalculado;
+
+            if (rotaLinha) map.removeLayer(rotaLinha);
+            var coords = rDados.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            rotaLinha = L.polyline(coords, { color: '#00e676', weight: 5 }).addTo(map);
+            map.fitBounds(rotaLinha.getBounds(), { padding: [25, 25] });
+            rotaOk = true;
+          }
+        } catch (errRota) {}
+
+        if (!rotaOk) {
+          var kmEst = distanciaHaversineKm(p1, p2).toFixed(1);
+          document.getElementById('km').value = kmEst;
+          if (rotaLinha) map.removeLayer(rotaLinha);
+          rotaLinha = L.polyline([p1, p2], { color: '#00e676', weight: 4, dashArray: '6, 6' }).addTo(map);
+          map.fitBounds(rotaLinha.getBounds(), { padding: [25, 25] });
+        }
+
+        calcular();
+        btn.innerText = '✅ ROTA CALCULADA! (TOQUE PARA RECALCULAR)';
+      } catch (e) {
+        btn.innerText = '🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE';
+        alert('Erro de conexão ao buscar rota. Digite o km manualmente.');
+      }
+    }
+
+    function calcular() {
+      var km = parseFloat(document.getElementById('km').value) || 0;
+      var paradas = parseInt(document.getElementById('paradas').value) || 0;
+      var base = 10.00;
+      var extraKm = km > 3 ? (km - 3) * 1.80 : 0;
+      var extraParadas = paradas * 4.00;
+      var total = base + extraKm + extraParadas;
+      document.getElementById('valorTotal').innerText = 'R$ ' + total.toFixed(2).replace('.', ',');
+      return total.toFixed(2).replace('.', ',');
+    }
+
+    function chamarMotoboy() {
+      var coleta = document.getElementById('coleta').value.trim() || 'Não informado';
+      var destino = document.getElementById('destino').value.trim() || 'Não informado';
+      var km = document.getElementById('km').value || '3';
+      var paradas = document.getElementById('paradas').value || '0';
+      var total = calcular();
+
+      var msg = '*SOLICITAÇÃO DE ENTREGA - MARTINS EXPRESS* 🏍️💨%0A%0A';
+      msg += '📦 *Coleta:* ' + encodeURIComponent(coleta) + '%0A';
+      msg += '🏁 *Destino:* ' + encodeURIComponent(destino) + '%0A';
+      msg += '📏 *Distância:* ' + km + ' km%0A';
+      msg += '➕ *Paradas extras:* ' + paradas + '%0A';
+      msg += '💰 *Valor total:* R$ ' + total + '%0A';
+
+      if (latAtual && lonAtual) {
+        msg += '🛰️ *GPS Atual:* https://maps.google.com/?q=' + latAtual + ',' + lonAtual;
+      }
+
+      window.location.href = 'https://wa.me/5515991238115?text=' + msg;
+    }
+
+    window.onload = function() {
+      calcular();
+      ativarGPS();
+    };
+  </script>
+</body>
+</html>
