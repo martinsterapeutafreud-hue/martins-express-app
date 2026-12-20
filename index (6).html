@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>App de Entregas - White Label</title>
+  <style>
+    :root {
+      --primary: #00e676;
+      --bg-dark: #0b110e;
+      --card-bg: #141d18;
+      --input-bg: #1c2822;
+      --border: #26362e;
+      --text-main: #ffffff;
+      --text-muted: #9eb3a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-top: env(safe-area-inset-top, 24px);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 36px 16px 40px 16px;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 50;
+    }
+
+    .btn-config {
+      background: var(--card-bg);
+      border: 1.5px solid var(--primary);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .btn-config:active {
+      transform: scale(0.96);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .logo-box {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 10px;
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 32px;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .company-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .company-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .map-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      height: 185px;
+      position: relative;
+    }
+
+    .map-card iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .gps-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #ffd54f;
+    }
+
+    .btn-gps {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .use-gps-link {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-calc {
+      width: 100%;
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      padding: 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .btn-calc:active {
+      background: rgba(0, 230, 118, 0.15);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-2 input {
+      margin-bottom: 0;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .total-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .total-price {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .rules-list {
+      list-style: none;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .rules-list li::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: var(--primary);
+      color: #05140b;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 230, 118, 0.25);
+    }
+
+    .btn-whatsapp:active {
+      transform: scale(0.98);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #121a16;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      background: #1f2e27;
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #d0dfd7;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .file-upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .btn-file {
+      background: var(--primary);
+      color: #000;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .color-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #000;
+    }
+
+    .color-dot.selected {
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .btn-save {
+      width: 100%;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-share-link {
+      width: 100%;
+      background: #1f2e27;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: var(--primary);
+      text-align: center;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="top-bar">
+      <button type="button" class="btn-config" id="btnAbrirConfig" onclick="abrirConfig()">⚙️ Configurar</button>
+    </div>
+
+    <div class="header">
+      <div class="logo-box" id="displayLogo">🛵</div>
+      <div class="company-name" id="displayNome">SUA EMPRESA</div>
+      <div class="company-sub" id="displaySub">ENTREGAS RÁPIDAS</div>
+    </div>
+
+    <div class="map-card">
+      <iframe id="mapFrame" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.50%2C-23.53%2C-47.41%2C-23.47&layer=mapnik" loading="lazy"></iframe>
+    </div>
+
+    <div class="gps-bar" id="gpsBar">
+      <span id="gpsText">📍 Ative o GPS para localizar rápido</span>
+      <button type="button" class="btn-gps" onclick="ativarGPS()">Ativar GPS</button>
+    </div>
+
+    <div class="card">
+      <div class="label-row">
+        <span class="field-label" style="margin-bottom:0">ENDEREÇO DE COLETA (RETIRADA)</span>
+        <span class="use-gps-link" onclick="usarMeuGPSNoCampo()">📍 Usar meu GPS</span>
+      </div>
+      <input type="text" id="enderecoColeta" placeholder="Ex: Rua da Penha, 100, Sorocaba" />
+
+      <span class="field-label">ENDEREÇO DE DESTINO (ENTREGA)</span>
+      <input type="text" id="enderecoDestino" placeholder="Ex: Av. General Carneiro, 500, Sorocaba" />
+
+      <button type="button" class="btn-calc" id="btnCalcular" onclick="calcularRotaAutomatica()">
+        🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE
+      </button>
+
+      <div class="grid-2">
+        <div>
+          <span class="field-label">DISTÂNCIA (KM)</span>
+          <input type="number" id="inputKm" value="3" min="1" step="0.1" oninput="atualizarTotal()" />
+        </div>
+        <div>
+          <span class="field-label">PARADAS EXTRAS</span>
+          <input type="number" id="inputParadas" value="0" min="0" step="1" oninput="atualizarTotal()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="total-row">
+        <span class="total-label">TOTAL DA ENTREGA</span>
+        <span class="total-price" id="displayTotal">R$ 10,00</span>
+      </div>
+      <ul class="rules-list">
+        <li id="regraBase">Taxa base até 3 km: R$ 10,00</li>
+        <li id="regraKm">Acima de 3 km: + R$ 1,80 / km adicional</li>
+        <li id="regraParada">Endereço extra na rota: + R$ 4,00 / parada</li>
+      </ul>
+    </div>
+
+    <button type="button" class="btn-whatsapp" onclick="chamarEntrega()">
+      🛵 CHAMAR ENTREGA
+    </button>
+  </div>
+
+  <div class="modal-overlay" id="modalConfig">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ PERSONALIZAR SEU APP</h2>
+        <button type="button" class="btn-close" onclick="fecharConfig()">&times;</button>
+      </div>
+      <div class="modal-sub">Edite sua marca, WhatsApp e valores direto na tela</div>
+
+      <span class="modal-label">Nome da Empresa</span>
+      <input type="text" id="cfgNome" placeholder="Ex: Martins Express" />
+
+      <span class="modal-label">Subtítulo</span>
+      <input type="text" id="cfgSub" placeholder="Ex: ENTREGAS RÁPIDAS" />
+
+      <span class="modal-label">Logo da Empresa</span>
+      <div class="file-upload-row">
+        <span id="fileStatus">Usando ícone padrão</span>
+        <span class="btn-file" onclick="document.getElementById('cfgLogoFile').click()">Escolher Foto</span>
+        <input type="file" id="cfgLogoFile" accept="image/*" style="display:none" onchange="carregarLogo(event)" />
+      </div>
+
+      <span class="modal-label">WhatsApp de Destino (com DDD)</span>
+      <input type="tel" id="cfgWhatsapp" placeholder="Ex: 15999999999" />
+
+      <span class="modal-label">Cor Principal do App</span>
+      <div class="color-options" id="colorOptions">
+        <div class="color-dot selected" data-color="#00e676" style="background:#00e676" onclick="selecionarCor(this)">✓</div>
+        <div class="color-dot" data-color="#ffd700" style="background:#ffd700" onclick="selecionarCor(this)"></div>
+        <div class="color-dot" data-color="#2979ff" style="background:#2979ff" onclick="selecionarCor(this)"></div>
+        <div class="color-dot" data-color="#ff1744" style="background:#ff1744" onclick="selecionarCor(this)"></div>
+        <div class="color-dot" data-color="#d500f9" style="background:#d500f9" onclick="selecionarCor(this)"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <span class="modal-label">Taxa Base até 3km (R$)</span>
+          <input type="number" id="cfgBase" step="0.50" value="10.00" />
+        </div>
+        <div>
+          <span class="modal-label">Valor por KM Extra (R$)</span>
+          <input type="number" id="cfgKm" step="0.10" value="1.80" />
+        </div>
+      </div>
+
+      <span class="modal-label">Valor por Parada Extra (R$)</span>
+      <input type="number" id="cfgParada" step="0.50" value="4.00" />
+
+      <span class="modal-label">Senha de Proteção (opcional)</span>
+      <input type="password" id="cfgSenha" placeholder="Deixe vazio para acesso livre" />
+
+      <button type="button" class="btn-save" onclick="salvarConfiguracoes()">💾 SALVAR E APLICAR NO APP</button>
+      <button type="button" class="btn-share-link" onclick="copiarLinkPersonalizado()">🔗 COPIAR LINK PRONTO PARA O CLIENTE</button>
+      <div class="status-msg" id="configStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    var config = {
+      nome: "SUA EMPRESA",
+      sub: "ENTREGAS RÁPIDAS",
+      whatsapp: "5515999999999",
+      cor: "#00e676",
+      base: 10.00,
+      kmExtra: 1.80,
+      paradaExtra: 4.00,
+      logoBase64: "",
+      senha: ""
+    };
+
+    function carregarDadosIniciais() {
+      var params = new URLSearchParams(window.location.search);
+      var saved = null;
+      try {
+        saved = localStorage.getItem("app_entregas_wl_v3");
+      } catch (e) {}
+
+      if (saved) {
+        try {
+          var parsed = JSON.parse(saved);
+          for (var k in parsed) {
+            config[k] = parsed[k];
+          }
+        } catch (e) {}
+      }
+
+      if (params.has("nome")) config.nome = params.get("nome");
+      if (params.has("sub")) config.sub = params.get("sub");
+      if (params.has("whats")) config.whatsapp = params.get("whats");
+      if (params.has("cor")) config.cor = params.get("cor");
+      if (params.has("base")) config.base = parseFloat(params.get("base")) || 10;
+      if (params.has("km")) config.kmExtra = parseFloat(params.get("km")) || 1.8;
+      if (params.has("parada")) config.paradaExtra = parseFloat(params.get("parada")) || 4;
+      if (params.has("senha")) config.senha = params.get("senha");
+
+      aplicarNaTela();
+    }
+
+    function aplicarNaTela() {
+      document.title = config.nome + " - Entregas";
+      document.getElementById("displayNome").innerText = config.nome;
+      document.getElementById("displaySub").innerText = config.sub;
+      document.documentElement.style.setProperty("--primary", config.cor);
+
+      var logoBox = document.getElementById("displayLogo");
+      if (config.logoBase64) {
+        logoBox.innerHTML = '<img src="' + config.logoBase64 + '" alt="Logo" />';
+      } else {
+        logoBox.innerHTML = "🛵";
+      }
+
+      document.getElementById("regraBase").innerText = "Taxa base até 3 km: " + formatarMoeda(config.base);
+      document.getElementById("regraKm").innerText = "Acima de 3 km: + " + formatarMoeda(config.kmExtra) + " / km adicional";
+      document.getElementById("regraParada").innerText = "Endereço extra na rota: + " + formatarMoeda(config.paradaExtra) + " / parada";
+
+      atualizarTotal();
+    }
+
+    function formatarMoeda(valor) {
+      return "R$ " + Number(valor).toFixed(2).replace(".", ",");
+    }
+
+    function atualizarTotal() {
+      var km = parseFloat(document.getElementById("inputKm").value) || 0;
+      var paradas = parseInt(document.getElementById("inputParadas").value) || 0;
+
+      var total = Number(config.base);
+      if (km > 3) {
+        total += (km - 3) * Number(config.kmExtra);
+      }
+      if (paradas > 0) {
+        total += paradas * Number(config.paradaExtra);
+      }
+
+      document.getElementById("displayTotal").innerText = formatarMoeda(total);
+      return total;
+    }
+
+    function ativarGPS() {
+      if (!navigator.geolocation) {
+        alert("Seu aparelho não suporta GPS.");
+        return;
+      }
+      document.getElementById("gpsText").innerText = "Buscando localização...";
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          var lat = pos.coords.latitude;
+          var lon = pos.coords.longitude;
+          var bbox = (lon - 0.02) + "%2C" + (lat - 0.02) + "%2C" + (lon + 0.02) + "%2C" + (lat + 0.02);
+          document.getElementById("mapFrame").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + lat + "%2C" + lon;
+          document.getElementById("gpsBar").style.display = "none";
+        },
+        function() {
+          document.getElementById("gpsText").innerText = "⚠️ Ative a localização do celular";
+        }
+      );
+    }
+
+    function usarMeuGPSNoCampo() {
+      if (!navigator.geolocation) {
+        alert("GPS indisponível.");
+        return;
+      }
+      var campo = document.getElementById("enderecoColeta");
+      campo.value = "Localizando seu endereço...";
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        var lat = pos.coords.latitude;
+        var lon = pos.coords.longitude;
+        fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon)
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            campo.value = data.display_name || (lat + ", " + lon);
+          })
+          .catch(function() {
+            campo.value = lat + ", " + lon;
+          });
+      }, function() {
+        campo.value = "";
+        alert("Não foi possível obter o GPS. Digite o endereço manualmente.");
+      });
+    }
+
+    function geocodificar(endereco) {
+      var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(endereco);
+      return fetch(url)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (!data || data.length === 0) return null;
+          return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+        });
+    }
+
+    function calcularRotaAutomatica() {
+      var end1 = document.getElementById("enderecoColeta").value.trim();
+      var end2 = document.getElementById("enderecoDestino").value.trim();
+
+      if (!end1 || !end2) {
+        alert("Preencha o endereço de coleta e o de destino.");
+        return;
+      }
+
+      var btn = document.getElementById("btnCalcular");
+      btn.innerText = "⏳ CALCULANDO ROTA...";
+
+      Promise.all([geocodificar(end1), geocodificar(end2)])
+        .then(function(pontos) {
+          var p1 = pontos[0];
+          var p2 = pontos[1];
+
+          if (!p1 || !p2) {
+            alert("Endereço não encontrado. Inclua o nome da cidade (ex: Sorocaba).");
+            btn.innerText = "🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE";
+            return;
+          }
+
+          var rotaUrl = "https://router.project-osrm.org/route/v1/driving/" + p1.lon + "," + p1.lat + ";" + p2.lon + "," + p2.lat + "?overview=false";
+          return fetch(rotaUrl)
+            .then(function(r) { return r.json(); })
+            .then(function(rotaData) {
+              if (rotaData.routes && rotaData.routes.length > 0) {
+                var distKm = (rotaData.routes[0].distance / 1000).toFixed(1);
+                document.getElementById("inputKm").value = Math.max(1, distKm);
+                atualizarTotal();
+
+                var minLon = Math.min(p1.lon, p2.lon) - 0.015;
+                var maxLon = Math.max(p1.lon, p2.lon) + 0.015;
+                var minLat = Math.min(p1.lat, p2.lat) - 0.015;
+                var maxLat = Math.max(p1.lat, p2.lat) + 0.015;
+                var bbox = minLon + "%2C" + minLat + "%2C" + maxLon + "%2C" + maxLat;
+                document.getElementById("mapFrame").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + p2.lat + "%2C" + p2.lon;
+              }
+              btn.innerText = "🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE";
+            });
+        })
+        .catch(function() {
+          alert("Erro ao calcular rota. Você pode digitar o KM manualmente.");
+          btn.innerText = "🧭 CALCULAR DISTÂNCIA E ROTA AUTOMATICAMENTE";
+        });
+    }
+
+    function chamarEntrega() {
+      var coleta = document.getElementById("enderecoColeta").value.trim() || "Não informado";
+      var destino = document.getElementById("enderecoDestino").value.trim() || "Não informado";
+      var km = document.getElementById("inputKm").value;
+      var paradas = document.getElementById("inputParadas").value;
+      var total = document.getElementById("displayTotal").innerText;
+
+      var numero = config.whatsapp.replace(/\D/g, "");
+      if (numero.length === 10 || numero.length === 11) {
+        numero = "55" + numero;
+      }
+
+      var msg = "*SOLICITAÇÃO DE ENTREGA - " + config.nome.toUpperCase() + "*\n\n" +
+        "📍 *Coleta:* " + coleta + "\n" +
+        "🏁 *Destino:* " + destino + "\n" +
+        "📏 *Distância:* " + km + " km\n" +
+        "➕ *Paradas extras:* " + paradas + "\n" +
+        "💰 *Valor Estimado:* " + total;
+
+      window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function abrirConfig() {
+      if (config.senha && config.senha.trim() !== "") {
+        var digitada = prompt("Digite a senha de administrador para configurar:");
+        if (digitada !== config.senha) {
+          alert("Senha incorreta!");
+          return;
+        }
+      }
+
+      document.getElementById("cfgNome").value = config.nome;
+      document.getElementById("cfgSub").value = config.sub;
+      document.getElementById("cfgWhatsapp").value = config.whatsapp;
+      document.getElementById("cfgBase").value = config.base;
+      document.getElementById("cfgKm").value = config.kmExtra;
+      document.getElementById("cfgParada").value = config.paradaExtra;
+      document.getElementById("cfgSenha").value = config.senha || "";
+      document.getElementById("fileStatus").innerText = config.logoBase64 ? "Logo carregada" : "Usando ícone padrão";
+      document.getElementById("configStatus").innerText = "";
+
+      var dots = document.querySelectorAll(".color-dot");
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.remove("selected");
+        dots[i].innerText = "";
+        if (dots[i].getAttribute("data-color").toLowerCase() === config.cor.toLowerCase()) {
+          dots[i].classList.add("selected");
+          dots[i].innerText = "✓";
+        }
+      }
+
+      document.getElementById("modalConfig").classList.add("active");
+    }
+
+    function fecharConfig() {
+      document.getElementById("modalConfig").classList.remove("active");
+    }
+
+    function selecionarCor(el) {
+      var dots = document.querySelectorAll(".color-dot");
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.remove("selected");
+        dots[i].innerText = "";
+      }
+      el.classList.add("selected");
+      el.innerText = "✓";
+      config.cor = el.getAttribute("data-color");
+    }
+
+    function carregarLogo(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        config.logoBase64 = e.target.result;
+        document.getElementById("fileStatus").innerText = "Foto selecionada!";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function salvarConfiguracoes() {
+      config.nome = document.getElementById("cfgNome").value.trim() || "SUA EMPRESA";
+      config.sub = document.getElementById("cfgSub").value.trim() || "ENTREGAS RÁPIDAS";
+      config.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "5515999999999";
+      config.base = parseFloat(document.getElementById("cfgBase").value) || 10.00;
+      config.kmExtra = parseFloat(document.getElementById("cfgKm").value) || 1.80;
+      config.paradaExtra = parseFloat(document.getElementById("cfgParada").value) || 4.00;
+      config.senha = document.getElementById("cfgSenha").value.trim();
+
+      try {
+        localStorage.setItem("app_entregas_wl_v3", JSON.stringify(config));
+      } catch (e) {}
+
+      aplicarNaTela();
+      fecharConfig();
+    }
+
+    function copiarLinkPersonalizado() {
+      config.nome = document.getElementById("cfgNome").value.trim() || "SUA EMPRESA";
+      config.sub = document.getElementById("cfgSub").value.trim() || "ENTREGAS RÁPIDAS";
+      config.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "5515999999999";
+      config.base = parseFloat(document.getElementById("cfgBase").value) || 10.00;
+      config.kmExtra = parseFloat(document.getElementById("cfgKm").value) || 1.80;
+      config.paradaExtra = parseFloat(document.getElementById("cfgParada").value) || 4.00;
+      config.senha = document.getElementById("cfgSenha").value.trim();
+
+      aplicarNaTela();
+
+      var baseUrl = window.location.origin + window.location.pathname;
+      if (baseUrl.indexOf("http") !== 0) {
+        baseUrl = "https://martinsterapeutafreud-hue.github.io/martins-express-app/";
+      }
+
+      var params = new URLSearchParams({
+        nome: config.nome,
+        sub: config.sub,
+        whats: config.whatsapp,
+        cor: config.cor,
+        base: config.base,
+        km: config.kmExtra,
+        parada: config.paradaExtra
+      });
+      if (config.senha) {
+        params.set("senha", config.senha);
+      }
+
+      var linkFinal = baseUrl + "?" + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(linkFinal).then(function() {
+          document.getElementById("configStatus").innerText = "✅ Link copiado! Cole no WhatsApp do cliente.";
+        }).catch(function() {
+          prompt("Copie o link abaixo para enviar ao cliente:", linkFinal);
+        });
+      } else {
+        prompt("Copie o link abaixo para enviar ao cliente:", linkFinal);
+      }
+    }
+
+    carregarDadosIniciais();
+  </script>
+</body>
+</html>
