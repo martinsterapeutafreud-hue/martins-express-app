@@ -28,17 +28,12 @@ jobs:
 
       - name: Compilar APK
         run: |
-          GRADLEW_FILE=$(find . -name "gradlew" | head -n 1)
-          if [ -z "$GRADLEW_FILE" ]; then
-            echo "Erro: gradlew não encontrado!"
-            ls -la
-            exit 1
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
           fi
-          PROJECT_DIR=$(dirname "$GRADLEW_FILE")
-          echo "Compilando projeto em: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
 
       - name: Enviar APK gerado
         uses: actions/upload-artifact@v4
