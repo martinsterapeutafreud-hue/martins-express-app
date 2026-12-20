@@ -28,16 +28,13 @@ jobs:
 
       - name: Compilar APK
         run: |
-          ROOT_GRADLE=$(find . -name "settings.gradle*" | head -n 1)
-          if [ -z "$ROOT_GRADLE" ]; then
-            ROOT_GRADLE=$(find . -name "build.gradle*" | head -n 1)
-          fi
-          if [ -z "$ROOT_GRADLE" ]; then
-            echo "Erro: Nenhum projeto Android encontrado! Arquivos na pasta:"
+          GRADLEW_FILE=$(find . -name "gradlew" | head -n 1)
+          if [ -z "$GRADLEW_FILE" ]; then
+            echo "Erro: gradlew não encontrado!"
             ls -la
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$ROOT_GRADLE")
+          PROJECT_DIR=$(dirname "$GRADLEW_FILE")
           echo "Compilando projeto em: $PROJECT_DIR"
           cd "$PROJECT_DIR"
           chmod +x gradlew
@@ -48,4 +45,3 @@ jobs:
         with:
           name: app-debug
           path: "**/build/outputs/apk/**/*.apk"
-
