@@ -18,6 +18,10 @@ jobs:
       - name: Atualizar tela nova no app
         run: |
           git checkout HEAD -- index.html
+          mkdir -p app/src/main/assets app/src/main/assets/public www
+          cp -f index.html app/src/main/assets/index.html
+          cp -f index.html app/src/main/assets/public/index.html
+          cp -f index.html www/index.html
           find . -name "index.html" -not -path "./index.html" -exec cp -f index.html {} \;
 
       - name: Configurar Java 17
